@@ -1,0 +1,155 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  
+  body {
+    @apply bg-gray-50 text-gray-900 font-sans transition-colors duration-300;
+  }
+  
+  body.dark-theme {
+    @apply bg-[#0a0f0d] text-gray-100;
+  }
+}
+
+@layer components {
+  /* Primary Button with hover glow */
+  .btn-primary {
+    @apply px-6 py-3 bg-eco-green-500 text-white font-semibold rounded-lg transition-all duration-300;
+    @apply hover:bg-eco-green-600 hover:scale-105 hover:shadow-lg hover:shadow-eco-green-500/30;
+    @apply active:scale-95;
+    background: linear-gradient(135deg, #22c55e 0%, #14b8a6 100%);
+  }
+  
+  /* Secondary Button with border animation */
+  .btn-secondary {
+    @apply px-6 py-3 border-2 border-eco-green-500 text-eco-green-500 font-semibold rounded-lg transition-all duration-300;
+    @apply hover:bg-eco-green-500 hover:text-white hover:scale-105;
+    @apply active:scale-95;
+  }
+  
+  /* Ghost button with fill effect */
+  .btn-ghost {
+    @apply px-4 py-2 text-gray-600 dark:text-gray-300 font-medium rounded-lg transition-all duration-300;
+    @apply hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-eco-green-500;
+    @apply active:scale-95;
+  }
+  
+  /* Icon button with rotation */
+  .btn-icon {
+    @apply p-2 rounded-full transition-all duration-300;
+    @apply hover:bg-gray-100 dark:hover:bg-gray-800 hover:rotate-12;
+    @apply active:scale-90;
+  }
+  
+  /* Card with hover lift */
+  .card {
+    @apply bg-white dark:bg-gray-900 rounded-xl p-6 border border-gray-200 dark:border-gray-800;
+    @apply transition-all duration-300 hover:border-eco-green-500/50 hover:-translate-y-1 hover:shadow-xl;
+  }
+  
+  /* Input with focus ring */
+  .input-field {
+    @apply w-full px-4 py-3 rounded-lg border border-gray-300 dark:border-gray-700;
+    @apply bg-white dark:bg-gray-800 text-gray-900 dark:text-white;
+    @apply transition-all duration-300 focus:border-eco-green-500 focus:ring-2 focus:ring-eco-green-500/20;
+    @apply outline-none;
+  }
+  
+  /* Link with underline animation */
+  .link-animated {
+    @apply relative text-eco-green-500 font-medium transition-colors duration-300;
+  }
+  .link-animated::after {
+    content: '';
+    @apply absolute bottom-0 left-0 w-0 h-0.5 bg-eco-green-500 transition-all duration-300;
+  }
+  .link-animated:hover::after {
+    @apply w-full;
+  }
+  
+  /* Badge with pulse */
+  .badge {
+    @apply px-3 py-1 rounded-full text-xs font-semibold transition-all duration-300;
+  }
+  .badge-success {
+    @apply bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400;
+  }
+  .badge-warning {
+    @apply bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400;
+  }
+  .badge-error {
+    @apply bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400;
+  }
+  
+  .section-padding {
+    @apply py-16 md:py-24 px-4 md:px-8;
+  }
+  
+  .section-title {
+    @apply text-3xl md:text-4xl font-bold mb-4;
+  }
+  
+  .section-subtitle {
+    @apply text-gray-600 dark:text-gray-400 text-lg md:text-xl max-w-2xl;
+  }
+  
+  /* Skeleton loading animation */
+  .skeleton {
+    @apply bg-gray-200 dark:bg-gray-700 rounded animate-pulse;
+  }
+  .skeleton-text {
+    @apply h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse;
+  }
+  .skeleton-avatar {
+    @apply w-10 h-10 bg-gray-200 dark:bg-gray-700 rounded-full animate-pulse;
+  }
+  .skeleton-card {
+    @apply bg-gray-200 dark:bg-gray-700 rounded-xl animate-pulse;
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    @apply bg-gradient-to-r from-eco-green-400 to-eco-green-600 bg-clip-text text-transparent;
+  }
+  
+  .glow {
+    box-shadow: 0 0 40px rgba(34, 197, 94, 0.3);
+  }
+}
+
+/* Theme-aware colors using CSS variables */
+body.dark-theme .dark-bg-900 {
+  background-color: #0a0f0d;
+}
+
+body.dark-theme .dark-bg-800 {
+  background-color: #111916;
+}
+
+body.dark-theme .dark-bg-700 {
+  background-color: #1a2922;
+}
+
+body.dark-theme .dark-bg-600 {
+  background-color: #243a31;
+}
+
+body.dark-theme .dark-text-white {
+  color: #fff;
+}
+
+body.dark-theme .dark-text-gray-400 {
+  color: #9ca3af;
+}
+
+body.dark-theme .dark-border {
+  border-color: #243a31;
+}
