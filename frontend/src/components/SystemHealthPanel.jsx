@@ -6,7 +6,7 @@ import {
   FiTrendingUp, FiClock, FiRefreshCw, FiAlertCircle
 } from 'react-icons/fi';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8008';
+const API_BASE = import.meta.env.VITE_API_URL || '';
 
 const SystemHealthPanel = () => {
   const { darkMode } = useTheme();

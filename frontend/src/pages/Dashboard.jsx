@@ -51,8 +51,8 @@ const Dashboard = () => {
 
   const fetchData = async () => {
     try {
-      const statsRes = await axios.get('http://localhost:8005/api/history/statistics');
-      const historyRes = await axios.get('http://localhost:8005/api/history?limit=100');
+      const statsRes = await axios.get('/api/history/statistics');
+      const historyRes = await axios.get('/api/history?limit=100');
       
       setStats(statsRes.data.data);
       setHistory(historyRes.data.data.scans || []);

@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext';
 import { useScanHistory } from '../hooks/useScanHistory';
 import LoginModal from './LoginModal';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8008';
+const API_BASE = import.meta.env.VITE_API_URL || '';
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);

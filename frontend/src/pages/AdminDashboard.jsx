@@ -26,7 +26,7 @@ import { useTheme } from '../context/ThemeContext';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 
-const API_URL = 'http://localhost:8008';
+const API_URL = '';
 
 // Waste type icons
 const wasteIcons = {
@@ -587,7 +587,7 @@ const AdminDashboard = () => {
                 </h2>
                 <div className="space-y-4">
                   {[
-                    { label: 'API Endpoint', value: 'http://localhost:8008' },
+                    { label: 'API Endpoint', value: '' },
                     { label: 'Database', value: 'MongoDB Atlas (Cloud)' },
                     { label: 'ML Model', value: 'PyTorch (Custom CNN)' },
                     { label: 'Frontend', value: 'React + Vite' },

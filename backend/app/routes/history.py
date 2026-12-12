@@ -1,259 +1,59 @@
-"""
-History Routes - API endpoints for scan history
+"""Only authenticated owners can read or change their own history."""
+from fastapi import APIRouter, Depends, HTTPException, Query
+from bson import ObjectId
+from app.auth.dependencies import get_current_user
+from app.database.db import get_db
 
-API Design:
-- GET /api/history - Get scan history with pagination
-- GET /api/history/statistics - Get scan statistics
-- GET /api/history/{id} - Get specific scan
-- DELETE /api/history/{id} - Delete specific scan
-- DELETE /api/history - Clear all history
-"""
+router = APIRouter(prefix="/history")
 
-from fastapi import APIRouter, HTTPException, Query
-from pydantic import BaseModel, Field
-from typing import Optional
-from app.database import db
 
-router = APIRouter()
+def output(doc):
+    doc["_id"]=str(doc["_id"])
+    doc.pop("owner",None)
+    return doc
 
-# ============================================================================
-# Request/Response Models
-# ============================================================================
 
-class HistoryResponse(BaseModel):
-    """Response for history endpoint"""
-    success: bool = True
-    data: dict = Field(..., description="History data")
+def one(owner, key):
+    if not ObjectId.is_valid(key):
+        raise HTTPException(404, "Scan not found")
+    return {"owner":owner,"_id":ObjectId(key)}
 
-class DeleteResponse(BaseModel):
-    """Response for delete operations"""
-    success: bool = True
-    message: str
-    deleted_count: int = 0
 
-# ============================================================================
-# API Endpoints
-# ============================================================================
+@router.get("")
+def history(limit:int=Query(50,ge=1,le=100),skip:int=Query(0,ge=0,le=10000),user:dict=Depends(get_current_user)):
+    scans=get_db().scans
+    query={"owner":user["id"]}
+    rows=scans.find(query).sort("timestamp",-1).skip(skip).limit(limit)
+    return {"success":True,"data":{"scans":[output(r) for r in rows],"total":scans.count_documents(query)}}
 
-@router.get("/history")
-async def get_scan_history(
-    limit: int = Query(50, ge=1, le=100, description="Maximum number of records"),
-    skip: int = Query(0, ge=0, description="Number of records to skip")
-):
-    """
-    Get scan history with pagination
-    
-    Query Parameters:
-        - limit: Maximum records to return (1-100, default: 50)
-        - skip: Records to skip for pagination (default: 0)
-        
-    Response (200):
-        {
-            "success": true,
-            "data": {
-                "scans": [...],
-                "total": 150,
-                "page": 1,
-                "limit": 50
-            }
-        }
-        
-    Error Codes:
-        - 500: Internal server error
-    """
-    try:
-        history = db.get_scan_history(limit=limit + skip)
-        total = len(history)
-        
-        # Apply pagination
-        if skip > 0 and len(history) > skip:
-            history = history[skip:]
-        
-        return {
-            "success": True,
-            "data": {
-                "scans": history,
-                "total": total,
-                "page": (skip // limit) + 1,
-                "limit": limit
-            }
-        }
-    except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail={
-                "code": "FETCH_HISTORY_FAILED",
-                "message": f"Error fetching history: {str(e)}"
-            }
-        )
 
-@router.get("/history/statistics")
-async def get_statistics():
-    """
-    Get scan statistics including waste distribution
-    
-    Response (200):
-        {
-            "success": true,
-            "data": {
-                "total_scans": 150,
-                "waste_type_distribution": [
-                    {"_id": "Plastic", "count": 50},
-                    {"_id": "Paper", "count": 30}
-                ],
-                "recycling_rate": 85.5
-            }
-        }
-        
-    Error Codes:
-        - 500: Internal server error
-    """
-    try:
-        stats = db.get_statistics()
-        
-        # Calculate recycling rate
-        total = stats.get("total_scans", 0)
-        waste_dist = stats.get("waste_type_distribution", [])
-        
-        recyclable_types = ["Plastic", "Paper", "Glass", "Metal", "Organic", "Cardboard"]
-        recyclable_count = sum(
-            item["count"] for item in waste_dist 
-            if item.get("_id") in recyclable_types
-        )
-        
-        recycling_rate = (recyclable_count / total * 100) if total > 0 else 0
-        
-        return {
-            "success": True,
-            "data": {
-                "total_scans": total,
-                "waste_type_distribution": waste_dist,
-                "recycling_rate": round(recycling_rate, 1)
-            }
-        }
-    except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail={
-                "code": "FETCH_STATISTICS_FAILED",
-                "message": f"Error fetching statistics: {str(e)}"
-            }
-        )
+@router.get("/statistics")
+def stats(user:dict=Depends(get_current_user)):
+    rows=list(get_db().scans.aggregate([
+        {"$match":{"owner":user["id"]}},
+        {"$group":{"_id":"$waste_type","count":{"$sum":1}}},
+        {"$sort":{"count":-1}}]))
+    total=sum(r["count"] for r in rows)
+    recyclable=sum(r["count"] for r in rows if r["_id"]!="Trash")
+    return {"success":True,"data":{"total_scans":total,"waste_type_distribution":rows,
+        "recycling_rate":100*recyclable/total if total else 0}}
 
-@router.get("/history/{scan_id}")
-async def get_scan_by_id(scan_id: str):
-    """
-    Get a specific scan by ID
-    
-    Response (200):
-        {
-            "success": true,
-            "data": {
-                "_id": "...",
-                "waste_type": "Plastic",
-                "confidence": 0.92,
-                "timestamp": "2026-03-18T..."
-            }
-        }
-        
-    Error Codes:
-        - 404: Scan not found
-        - 500: Internal server error
-    """
-    try:
-        scan = db.get_scan_by_id(scan_id)
-        if scan is None:
-            raise HTTPException(
-                status_code=404,
-                detail={
-                    "code": "SCAN_NOT_FOUND",
-                    "message": f"Scan with ID '{scan_id}' not found"
-                }
-            )
-        return {
-            "success": True,
-            "data": scan
-        }
-    except HTTPException:
-        raise
-    except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail={
-                "code": "FETCH_SCAN_FAILED",
-                "message": f"Error fetching scan: {str(e)}"
-            }
-        )
 
-@router.delete("/history/{scan_id}")
-async def delete_scan(scan_id: str):
-    """
-    Delete a specific scan by ID
-    
-    Response (200):
-        {
-            "success": true,
-            "message": "Scan deleted successfully",
-            "deleted_count": 1
-        }
-        
-    Error Codes:
-        - 404: Scan not found
-        - 500: Internal server error
-    """
-    try:
-        success = db.delete_scan(scan_id)
-        if not success:
-            raise HTTPException(
-                status_code=404,
-                detail={
-                    "code": "SCAN_NOT_FOUND",
-                    "message": f"Scan with ID '{scan_id}' not found"
-                }
-            )
-        return {
-            "success": True,
-            "message": "Scan deleted successfully",
-            "deleted_count": 1
-        }
-    except HTTPException:
-        raise
-    except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail={
-                "code": "DELETE_SCAN_FAILED",
-                "message": f"Error deleting scan: {str(e)}"
-            }
-        )
+@router.get("/{key}")
+def detail(key:str,user:dict=Depends(get_current_user)):
+    row=get_db().scans.find_one(one(user["id"],key))
+    if not row: raise HTTPException(404,"Scan not found")
+    return {"success":True,"data":output(row)}
 
-@router.delete("/history")
-async def clear_history():
-    """
-    Clear all scan history
-    
-    Response (200):
-        {
-            "success": true,
-            "message": "All scan records cleared",
-            "deleted_count": 150
-        }
-        
-    Error Codes:
-        - 500: Internal server error
-    """
-    try:
-        count = db.clear_scan_history()
-        return {
-            "success": True,
-            "message": "All scan records cleared",
-            "deleted_count": count
-        }
-    except Exception as e:
-        raise HTTPException(
-            status_code=500,
-            detail={
-                "code": "CLEAR_HISTORY_FAILED",
-                "message": f"Error clearing history: {str(e)}"
-            }
-        )
+
+@router.delete("/{key}")
+def remove(key:str,user:dict=Depends(get_current_user)):
+    if not get_db().scans.delete_one(one(user["id"],key)).deleted_count:
+        raise HTTPException(404,"Scan not found")
+    return {"success":True}
+
+
+@router.delete("")
+def clear(user:dict=Depends(get_current_user)):
+    count=get_db().scans.delete_many({"owner":user["id"]}).deleted_count
+    return {"success":True,"data":{"deleted":count}}

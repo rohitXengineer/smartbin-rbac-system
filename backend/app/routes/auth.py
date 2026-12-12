@@ -32,7 +32,7 @@ security = HTTPBearer()
 # ============================================================================
 
 # Admin secret key for secure admin registration
-ADMIN_SECRET_KEY = "smartbin-admin-2026"
+
 
 class SignupRequest(BaseModel):
     """Signup request model"""
@@ -140,30 +140,9 @@ async def signup(request: SignupRequest):
             }
         )
     
-    # Validate role selection
-    requested_role = request.role.lower() if request.role else "user"
-    
-    # Determine role: only allow admin if secret key is provided
-    if requested_role == "admin":
-        if not request.admin_secret_key:
-            raise HTTPException(
-                status_code=400,
-                detail={
-                    "code": "ADMIN_KEY_REQUIRED",
-                    "message": "Admin secret key is required to register as admin"
-                }
-            )
-        if request.admin_secret_key != ADMIN_SECRET_KEY:
-            raise HTTPException(
-                status_code=400,
-                detail={
-                    "code": "INVALID_ADMIN_KEY",
-                    "message": "Invalid admin secret key"
-                }
-            )
-        role = "admin"
-    else:
-        role = "user"
+    if request.role.lower() != "user":
+        raise HTTPException(403,"Self registration is limited to standard users")
+    role = "user"
 
     # Create new user
     user_data = {

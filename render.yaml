@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: smartbin-inference
+    runtime: docker
+    plan: free
+    branch: portfolio/demo-quality
+    healthCheckPath: /ready
+    envVars:
+      - key: MONGO_URI
+        sync: false
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: PORT
+        value: "8008"

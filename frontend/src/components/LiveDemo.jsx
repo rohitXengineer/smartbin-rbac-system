@@ -5,7 +5,7 @@ import { useTheme } from '../context/ThemeContext';
 import axios from 'axios';
 import { compressImage, needsCompression } from '../utils/imageUtils';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8008';
+const API_BASE = import.meta.env.VITE_API_URL || '';
 
 const wasteColors = {
   Plastic: { bg: 'from-blue-400 to-blue-600', text: 'text-blue-400' },

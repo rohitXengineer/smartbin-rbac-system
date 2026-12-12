@@ -128,7 +128,7 @@ async def get_system_status():
         "timestamp": datetime.now().isoformat()
     }
 
-@app.get("/")
+@app.get("/api")
 async def root():
     """Root endpoint - API information"""
     return {
@@ -178,116 +178,25 @@ async def get_waste_information(waste_type: str):
     }
 
 # Contact form model
-class ContactForm(BaseModel):
-    name: str
-    email: str
-    message: str
 
-# Email configuration - UPDATE THESE VALUES
-# For Gmail: Use App Password (not regular password)
-# Get App Password: Google Account > Security > 2-Step Verification > App Passwords
-SMTP_CONFIG = {
-    "server": "smtp.gmail.com",
-    "port": 587,
-    "username": "your-email@gmail.com",  # CHANGE THIS to your Gmail
-    "password": "your-app-password",      # CHANGE THIS to your App Password
-    "to_email": "rohitkumar02200400@gmail.com"
-}
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import JSONResponse
+from pymongo.errors import PyMongoError
+from app.database.db import get_db
 
-@app.post("/api/contact")
-async def submit_contact(form: ContactForm):
-    """Handle contact form submission and send email"""
-    import smtplib
-    from email.mime.text import MIMEText
-    from email.mime.multipart import MIMEMultipart
-    from datetime import datetime
-    
-    try:
-        # Create email message
-        msg = MIMEMultipart("alternative")
-        msg["Subject"] = f"SmartBin AI Contact - {form.name}"
-        msg["From"] = SMTP_CONFIG["username"]
-        msg["To"] = SMTP_CONFIG["to_email"]
-        
-        # Plain text version
-        text_content = f"""
-Name: {form.name}
-Email: {form.email}
-Message: {form.message}
 
-Submitted at: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}
-"""
-        
-        # HTML version
-        html_content = f"""
-<!DOCTYPE html>
-<html>
-<head>
-    <style>
-        body {{ font-family: Arial, sans-serif; line-height: 1.6; }}
-        .container {{ max-width: 600px; margin: 0 auto; padding: 20px; }}
-        .header {{ background: linear-gradient(135deg, #0a0f0d 0%, #111916 100%); color: white; padding: 20px; border-radius: 10px 10px 0 0; }}
-        .content {{ background: #f9fafb; padding: 20px; border-radius: 0 0 10px 10px; }}
-        .field {{ margin-bottom: 15px; }}
-        .label {{ font-weight: bold; color: #374151; }}
-        .value {{ color: #111; }}
-        .footer {{ text-align: center; margin-top: 20px; color: #6b7280; font-size: 12px; }}
-    </style>
-</head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h2 style="margin: 0;">SmartBin AI - New Contact Message</h2>
-        </div>
-        <div class="content">
-            <div class="field">
-                <span class="label">Name:</span>
-                <span class="value">{form.name}</span>
-            </div>
-            <div class="field">
-                <span class="label">Email:</span>
-                <span class="value">{form.email}</span>
-            </div>
-            <div class="field">
-                <span class="label">Message:</span>
-                <p class="value">{form.message}</p>
-            </div>
-            <div class="field">
-                <span class="label">Submitted:</span>
-                <span class="value">{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}</span>
-            </div>
-        </div>
-        <div class="footer">
-            SmartBin AI - Vision-Based Waste Segregation
-        </div>
-    </div>
-</body>
-</html>
-"""
-        
-        # Attach both versions
-        part1 = MIMEText(text_content, "plain")
-        part2 = MIMEText(html_content, "html")
-        msg.attach(part1)
-        msg.attach(part2)
-        
-        # Send email
-        server = smtplib.SMTP(SMTP_CONFIG["server"], SMTP_CONFIG["port"])
-        server.starttls()
-        server.login(SMTP_CONFIG["username"], SMTP_CONFIG["password"])
-        server.sendmail(SMTP_CONFIG["username"], SMTP_CONFIG["to_email"], msg.as_string())
-        server.quit()
-        
-        return {
-            "success": True,
-            "message": "Message sent successfully!"
-        }
-        
-    except Exception as e:
-        # Log the error but still return success to user
-        # In production, you'd want proper error handling
-        print(f"Email sending error: {str(e)}")
-        return {
-            "success": True,
-            "message": "Message received! We'll get back to you soon."
-        }
+@app.exception_handler(PyMongoError)
+async def storage_error(request, error):
+    return JSONResponse({"detail":"Storage unavailable"},status_code=503)
+
+
+@app.get("/ready")
+def ready():
+    get_db().command("ping")
+    return {"status":"ready"}
+
+
+static=Path(__file__).resolve().parents[1]/"public"
+if static.is_dir():
+    app.mount("/",StaticFiles(directory=static,html=True),name="site")

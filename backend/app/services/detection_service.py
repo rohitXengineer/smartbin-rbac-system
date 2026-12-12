@@ -4,12 +4,12 @@ Detection Service - Business Logic for Waste Detection
 
 from app.services.classifier import classify
 import asyncio
-import base64
+
 from PIL import Image
 import io
 from fastapi import UploadFile
 from app.utils.image_utils import validate_image, get_image_info
-from app.database import db
+
 from app.data.waste_info import get_waste_info, get_all_waste_types
 
 # Waste categories with explanations
@@ -101,18 +101,6 @@ class DetectionService:
         }
         
         # Save to MongoDB
-        scan_data = {
-            "waste_type": predicted_type,
-            "confidence": confidence,
-            "image_size": result["image_size"]
-        }
-        
-        try:
-            db.add_scan_to_history(scan_data)
-            print(f"Saved scan to MongoDB: {predicted_type} ({confidence})")
-        except Exception as e:
-            print(f"Failed to save scan to MongoDB: {e}")
-        
         return result
     
     async def predict_from_bytes(self, contents: bytes) -> dict:
@@ -144,18 +132,6 @@ class DetectionService:
         }
         
         # Save to MongoDB
-        scan_data = {
-            "waste_type": predicted_type,
-            "confidence": confidence,
-            "image_size": result["image_size"]
-        }
-        
-        try:
-            db.add_scan_to_history(scan_data)
-            print(f"Saved scan to MongoDB: {predicted_type} ({confidence})")
-        except Exception as e:
-            print(f"Failed to save scan to MongoDB: {e}")
-        
         return result
     
     async def predict_with_info(self, file: UploadFile) -> dict:
@@ -207,19 +183,6 @@ class DetectionService:
         }
         
         # Save to MongoDB
-        scan_data = {
-            "waste_type": predicted_type,
-            "confidence": confidence,
-            "image_size": result["image_size"],
-            "bin_color": waste_info["color"]
-        }
-        
-        try:
-            db.add_scan_to_history(scan_data)
-            print(f"Saved scan to MongoDB: {predicted_type} ({confidence})")
-        except Exception as e:
-            print(f"Failed to save scan to MongoDB: {e}")
-        
         return result
     
     async def predict_with_info_from_bytes(self, contents: bytes) -> dict:
@@ -279,19 +242,6 @@ class DetectionService:
         }
         
         # Save to MongoDB
-        scan_data = {
-            "waste_type": predicted_type,
-            "confidence": confidence,
-            "image_size": result["image_size"],
-            "bin_color": waste_info["color"]
-        }
-        
-        try:
-            db.add_scan_to_history(scan_data)
-            print(f"Saved scan to MongoDB: {predicted_type} ({confidence})")
-        except Exception as e:
-            print(f"Failed to save scan to MongoDB: {e}")
-        
         return result
     
     async def predict_with_image(self, file: UploadFile, save_image: bool = False) -> dict:
@@ -325,22 +275,4 @@ class DetectionService:
         }
         
         # Prepare scan data for MongoDB
-        scan_data = {
-            "waste_type": predicted_type,
-            "confidence": confidence,
-            "image_size": result["image_size"]
-        }
-        
-        # Optionally save image as base64
-        if save_image:
-            image_base64 = base64.b64encode(contents).decode('utf-8')
-            scan_data["image"] = f"data:{file.content_type};base64,{image_base64}"
-        
-        # Save to MongoDB
-        try:
-            db.add_scan_to_history(scan_data)
-            print(f"Saved scan to MongoDB: {predicted_type} ({confidence})")
-        except Exception as e:
-            print(f"Failed to save scan to MongoDB: {e}")
-        
         return result

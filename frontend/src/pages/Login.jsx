@@ -6,7 +6,7 @@ import { FiMail, FiLock, FiUser, FiArrowRight, FiShield, FiRefreshCw } from 'rea
 import { useTheme } from '../context/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 
-const API_URL = 'http://localhost:8008';
+const API_URL = '';
 
 const Login = () => {
   const { darkMode } = useTheme();
@@ -174,90 +174,6 @@ const Login = () => {
                     placeholder="John Doe"
                   />
                 </div>
-              </motion.div>
-            )}
-
-            {/* Role Selection (Signup only) */}
-            {!isLogin && (
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-              >
-                <label className="block text-sm font-medium mb-2" style={{ color: darkMode ? '#d1d5db' : '#374151' }}>
-                  Select Role
-                </label>
-                <div className="grid grid-cols-2 gap-3">
-                  <label
-                    className={`flex items-center justify-center gap-2 p-3 rounded-xl border cursor-pointer transition-all ${
-                      formData.role === 'user'
-                        ? 'border-emerald-500 bg-emerald-500/10'
-                        : 'border-gray-600 hover:border-emerald-500/50'
-                    }`}
-                    style={{ borderColor: formData.role === 'user' ? '#22c55e' : (darkMode ? '#243a31' : '#e5e7eb') }}
-                  >
-                    <input
-                      type="radio"
-                      name="role"
-                      value="user"
-                      checked={formData.role === 'user'}
-                      onChange={handleChange}
-                      className="sr-only"
-                    />
-                    <span className={formData.role === 'user' ? 'text-emerald-400' : (darkMode ? '#9ca3af' : '#6b7280')}>👤 User</span>
-                  </label>
-                  <label
-                    className={`flex items-center justify-center gap-2 p-3 rounded-xl border cursor-pointer transition-all ${
-                      formData.role === 'admin'
-                        ? 'border-purple-500 bg-purple-500/10'
-                        : 'border-gray-600 hover:border-purple-500/50'
-                    }`}
-                    style={{ borderColor: formData.role === 'admin' ? '#a855f7' : (darkMode ? '#243a31' : '#e5e7eb') }}
-                  >
-                    <input
-                      type="radio"
-                      name="role"
-                      value="admin"
-                      checked={formData.role === 'admin'}
-                      onChange={handleChange}
-                      className="sr-only"
-                    />
-                    <span className={formData.role === 'admin' ? 'text-purple-400' : (darkMode ? '#9ca3af' : '#6b7280')}>👑 Admin</span>
-                  </label>
-                </div>
-              </motion.div>
-            )}
-
-            {/* Admin Secret Key (only when admin selected) */}
-            {!isLogin && formData.role === 'admin' && (
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
-              >
-                <label className="block text-sm font-medium mb-2" style={{ color: darkMode ? '#d1d5db' : '#374151' }}>
-                  Admin Secret Key <span className="text-red-400">*</span>
-                </label>
-                <div className="relative">
-                  <FiShield className="absolute left-4 top-1/2 -translate-y-1/2" style={{ color: darkMode ? '#6b7280' : '#9ca3af' }} />
-                  <input
-                    type="password"
-                    name="adminSecretKey"
-                    value={formData.adminSecretKey}
-                    onChange={handleChange}
-                    required={formData.role === 'admin'}
-                    className="w-full pl-12 pr-4 py-3.5 rounded-xl border outline-none focus:ring-2 focus:ring-purple-500/50 transition-all"
-                    style={{
-                      background: darkMode ? '#1a2922' : '#f9fafb',
-                      borderColor: darkMode ? '#243a31' : '#e5e7eb',
-                      color: darkMode ? '#fff' : '#111'
-                    }}
-                    placeholder="Enter admin secret key"
-                  />
-                </div>
-                <p className="text-xs mt-1" style={{ color: darkMode ? '#6b7280' : '#9ca3af' }}>
-                  Required to register as admin
-                </p>
               </motion.div>
             )}
 

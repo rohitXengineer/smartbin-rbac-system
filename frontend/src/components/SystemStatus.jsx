@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useTheme } from '../context/ThemeContext';
 import { FiActivity, FiZap, FiCpu, FiCheck, FiX, FiChevronDown, FiServer, FiTrendingUp, FiClock, FiDatabase, FiTarget } from 'react-icons/fi';
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8008';
+const API_BASE = import.meta.env.VITE_API_URL || '';
 
 // Cache for response time history
 const responseTimeHistory = [];

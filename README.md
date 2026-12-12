@@ -20,3 +20,7 @@ python -m uvicorn app.main:app --port 8008
 ~~~
 
 The full API also needs MongoDB and private authentication settings. Keep it on a private development network until user isolation and retention have been reviewed. For local React development run npm ci and npm run dev in frontend. Build the on-device version with npm run build:device.
+
+## Server deployment
+
+Use the root Dockerfile and a separate MongoDB database with TLS. Supply MONGO_URI and JWT_SECRET_KEY through the host. Render checks /ready for database access. Anonymous uploads are classified without recording them. Authenticated requests store class, score, dimensions and timestamp under the signed-in owner's ID. No image bytes are stored in MongoDB. Existing unowned scans stay outside the scoped history. Self-service registration is restricted to regular users. The server build sends images to the API, unlike the browser-only Pages site.

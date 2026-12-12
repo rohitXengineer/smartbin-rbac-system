@@ -275,7 +275,7 @@ const Detection = () => {
       // Simulate processing delay for effect
       await new Promise(resolve => setTimeout(resolve, 500));
       
-      const response = await axios.post('http://localhost:8008/api/detect/with-info', formData, {
+      const response = await axios.post('/api/detect/with-info', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
         onUploadProgress: (progressEvent) => {
           const progress = Math.round((progressEvent.loaded * 100) / progressEvent.total);

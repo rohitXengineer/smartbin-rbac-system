@@ -156,7 +156,7 @@ const Camera = () => {
       const formData = new FormData();
       formData.append('file', file);
       
-      const apiResponse = await axios.post('http://localhost:8008/api/detect/with-info', formData, {
+      const apiResponse = await axios.post('/api/detect/with-info', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
         timeout: 5000
       });
@@ -248,7 +248,7 @@ const Camera = () => {
       
       const formData = new FormData();
       formData.append('file', file);
-      const apiResponse = await axios.post('http://localhost:8008/api/detect/with-info', formData, {
+      const apiResponse = await axios.post('/api/detect/with-info', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       
