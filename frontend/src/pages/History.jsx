@@ -44,7 +44,7 @@ const HistorySkeleton = ({ darkMode }) => (
 
 const History = () => {
   const { darkMode } = useTheme();
-  const { history, clearHistory, removeFromHistory } = useScanHistory();
+  const { history, clearHistory, removeFromHistory, error:historyError } = useScanHistory();
   const [selectedScan, setSelectedScan] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   

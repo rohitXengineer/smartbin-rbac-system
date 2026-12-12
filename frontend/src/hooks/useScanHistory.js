@@ -1,52 +1,43 @@
-import { useState, useEffect } from 'react';
+import {useState,useEffect} from 'react'
+import axios from 'axios'
+import {useAuth} from '../context/AuthContext'
 
-const STORAGE_KEY = 'smartbin_scan_history';
-
-export const useScanHistory = () => {
-  const [history, setHistory] = useState([]);
-
-  // Load history from localStorage on mount
-  useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved) {
-      try {
-        setHistory(JSON.parse(saved));
-      } catch (e) {
-        console.error('Failed to load history:', e);
-      }
+let guest=[]
+export function useScanHistory(){
+  const {user}=useAuth()
+  const [rows,setRows]=useState([])
+  const [error,setError]=useState("")
+  useEffect(()=>{
+    let current=true
+    setError("")
+    setRows([])
+    if(!user) setRows(guest)
+    else {
+      guest=[]
+      axios.get("/api/history?limit=100").then(({data})=>{
+        if(current)setRows(data.data.scans.map(scan=>({...scan,id:String(scan._id)})))
+      }).catch(()=>{if(current)setError("Could not load your scan history. Sign in again or retry.")})
     }
-  }, []);
-
-  // Save to localStorage whenever history changes
-  const saveHistory = (newHistory) => {
-    setHistory(newHistory);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(newHistory));
-  };
-
-  const addToHistory = (scan) => {
-    const newScan = {
-      ...scan,
-      id: Date.now(),
-      timestamp: new Date().toISOString()
-    };
-    const updated = [newScan, ...history].slice(0, 20); // Keep last 20 scans
-    saveHistory(updated);
-    return newScan;
-  };
-
-  const removeFromHistory = (id) => {
-    const updated = history.filter(item => item.id !== id);
-    saveHistory(updated);
-  };
-
-  const clearHistory = () => {
-    saveHistory([]);
-  };
-
-  return {
-    history,
-    addToHistory,
-    removeFromHistory,
-    clearHistory
-  };
-};
+    return ()=>{current=false}
+  },[user])
+  function addToHistory({waste_type,confidence}){
+    if(user)return
+    guest=[{id:crypto.randomUUID(),waste_type,confidence,timestamp:new Date().toISOString()},...guest].slice(0,20)
+    setRows(guest)
+  }
+  async function removeFromHistory(id){
+    try{
+      if(user)await axios.delete("/api/history/"+encodeURIComponent(id))
+      else guest=guest.filter(r=>r.id!==id)
+      setRows(old=>old.filter(r=>r.id!==id))
+    }catch{setError("Delete failed. Reload to refresh your history.")}
+  }
+  async function clearHistory(){
+    try{
+      if(user)await axios.delete("/api/history")
+      else guest=[]
+      setRows([])
+    }catch{setError("Unable to clear history. Reload to refresh.")}
+  }
+  return {history:rows,addToHistory,removeFromHistory,clearHistory,error}
+}

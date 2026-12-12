@@ -26,7 +26,7 @@ export const useScanHistory = () => {
   const addToHistory = (scan) => {
     const newScan = {
       ...scan,
-      id: Date.now(),
+      id: crypto.randomUUID(),
       timestamp: new Date().toISOString()
     };
     const updated = [newScan, ...history].slice(0, 20); // Keep last 20 scans
@@ -35,8 +35,8 @@ export const useScanHistory = () => {
   };
 
   const removeFromHistory = (id) => {
-    const updated = history.filter(item => item.id !== id);
-    saveHistory(updated);
+    const snapshot = JSON.parse(window.demoStore.getItem(STORAGE_KEY) || "[]");
+    saveHistory(snapshot.filter(item => item.id !== id));
   };
 
   const clearHistory = () => {

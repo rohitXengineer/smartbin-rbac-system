@@ -694,7 +694,7 @@ const Detection = () => {
                   </motion.button>
                   <div className="text-sm font-medium" style={{ color: darkMode ? '#6b7280' : '#9ca3af' }}>or</div>
                   <a
-                    href="/camera"
+                    href="#/camera"
                     className="px-8 py-4 rounded-2xl font-semibold flex items-center gap-3 text-decoration-none"
                     style={{ 
                       background: darkMode ? 'rgba(26, 41, 34, 0.8)' : 'rgba(240, 253, 244, 0.8)',
