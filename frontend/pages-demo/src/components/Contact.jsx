@@ -1,0 +1,1 @@
+export default function Contact(){return <section id="contact" style={{padding:32,textAlign:"center"}}><a href="https://github.com/rohitXengineer/smartbin-rbac-system">View SmartBin on GitHub</a></section>}

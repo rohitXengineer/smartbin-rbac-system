@@ -445,7 +445,7 @@ const LiveDemo = () => {
         </motion.div>
 
         <p className="text-center mt-6 text-sm" style={{ color: darkMode ? '#6b7280' : '#9ca3af' }}>
-          Powered by WasteNet AI v1.2 • ~112ms response time
+          Powered by WasteNet AI v1.0 • ~112ms response time
         </p>
       </div>
     </section>

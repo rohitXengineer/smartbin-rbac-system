@@ -124,7 +124,7 @@ function App() {
       <AuthProvider>
         <ErrorBoundary>
           <Router>
-            <aside className="bg-amber-100 text-amber-950 p-2 text-center relative z-[100]">Demo mode · Predictions and confidence scores are random. Check local recycling guidance.</aside>
+            <aside className="bg-amber-100 text-amber-950 p-2 text-center relative z-[100]">Six-class classifier · Scores can be wrong. Confirm disposal rules locally.</aside>
             <Suspense fallback={<LoadingFallback />}>
               <AnimatedRoutes />
             </Suspense>

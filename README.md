@@ -1,25 +1,22 @@
-# SmartBin | Waste sorting demo
+# SmartBin | Six-class image classifier
 
-Upload a sample image and explore recycling advice and role-based screens. The simulator randomly selects a label and confidence. No trained model or measured accuracy is included. Do not use predictions for disposal decisions.
+[Try classification on your device](https://rohitxengineer.github.io/smartbin-rbac-system/#/detect). Select a clear picture of a single item. The browser downloads an ONNX classifier on first use. The Pages demo keeps photos on the device and uses sample sign-in. Camera and upload inference use the same weights.
 
-## Local development
+## Validation
 
-Use a disposable MongoDB database, configure JWT settings and use sample images only. Run these commands from the root in separate terminals.
+The MobileNetV3 Small backbone uses torchvision weights. A class-balanced logistic regression head was fitted to 2,021 images from the [Kaggle garbage classification dataset, version 1](https://www.kaggle.com/datasets/endofnight17j03/garbage-classification), listed as MIT by the uploader. The source images are excluded from this repository. One stratified fold with identical difference hashes grouped together held out 506 images. Accuracy was 87.15% and macro F1 was 0.852. See [per-class metrics and confusion matrix](backend/model/evaluation.json). Similar backgrounds and near-duplicates can bias this split. No independent field validation has been performed.
+
+The six labels are cardboard, glass, metal, paper, plastic and trash. Unsupported items can score highly. The model score is not a calibrated probability. Consult your local waste service for disposal instructions.
+
+## Reproduce
+
+Use Python 3.13, torch 2.6, torchvision 0.21, scikit-learn 1.9, Pillow, numpy, onnx 1.19 and onnxruntime. Download the original Kaggle ZIP and [MobileNet checkpoint](https://download.pytorch.org/models/mobilenet_v3_small-047dcff4.pth). The training script checks both hashes.
 
 ~~~sh
+python training/train.py waste.zip mobile.pth backend/model
 cd backend
 python -m pip install -r requirements.txt
-python -m uvicorn app.main:app --port 8008 --reload
+python -m uvicorn app.main:app --port 8008
 ~~~
 
-~~~sh
-cd frontend
-npm ci
-npm run dev
-~~~
-
-Open the Vite URL. GET /api/status on port 8008 shows per-process uptime, completed request count and mean latency through response headers. The model should report demo mode and loaded=false.
-
-## Before deployment
-
-Verify server-side permissions on every protected operation. Browser roles control navigation only. Rotate previously shared credentials. For a real classifier, split labeled images by object and location, publish class counts and a confusion matrix, and test unfamiliar items before enabling disposal advice.
+The full API also needs MongoDB and private authentication settings. Keep it on a private development network until user isolation and retention have been reviewed. For local React development run npm ci and npm run dev in frontend. Build the on-device version with npm run build:device.

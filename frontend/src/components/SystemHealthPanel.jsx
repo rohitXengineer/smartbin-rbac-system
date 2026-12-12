@@ -10,12 +10,12 @@ const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8008';
 
 const SystemHealthPanel = () => {
   const { darkMode } = useTheme();
-  const [modelStatus, setModelStatus] = useState('demo');
+  const [modelStatus, setModelStatus] = useState('idle');
   const [responseTime, setResponseTime] = useState('—');
   const [avgResponseTime, setAvgResponseTime] = useState('—');
   const [uptime, setUptime] = useState('0h 0m');
   const [apiAvailable, setApiAvailable] = useState(true);
-  const [modelVersion] = useState('demo');
+  const [modelVersion] = useState('idle');
   const [requestCount, setRequestCount] = useState(0);
   const [lastUpdate, setLastUpdate] = useState(new Date());
   const [isLoading, setIsLoading] = useState(true);

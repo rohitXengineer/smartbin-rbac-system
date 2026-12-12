@@ -21,7 +21,7 @@ const AIPipeline = () => {
     {
       icon: <FiCpu />,
       title: 'Model',
-      desc: 'AI v1.2',
+      desc: 'AI v1.0',
       color: '#8b5cf6',
     },
     {
@@ -171,7 +171,7 @@ const AIPipeline = () => {
           className="mt-8 text-center"
         >
           <p className="text-sm" style={{ color: darkMode ? '#6b7280' : '#9ca3af' }}>
-            Illustrative pipeline · Random predictions
+            Illustrative pipeline · Six-class image classifier
           </p>
         </motion.div>
       </div>

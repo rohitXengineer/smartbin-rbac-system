@@ -115,10 +115,10 @@ async def get_system_status():
         "success": True,
         "status": "operational",
         "model": {
-            "name": "Random demo predictions",
-            "version": None,
-            "status": "demo",
-            "loaded": False
+            "name": "MobileNetV3 Small",
+            "version": "1.0",
+            "status": "active",
+            "loaded": True
         },
         "performance": {
             "uptime": uptime_formatted,

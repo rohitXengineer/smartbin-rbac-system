@@ -5,41 +5,20 @@ Image Utilities - Helper functions for image processing
 from PIL import Image
 import io
 
+from PIL import ImageOps
+
+
 def validate_image(contents: bytes) -> Image.Image:
-    """
-    Validate and open an image from bytes
-    
-    Args:
-        contents: Image file contents as bytes
-        
-    Returns:
-        PIL Image object
-    """
-    if not contents or len(contents) == 0:
-        raise ValueError("Empty file contents - no image data received")
-    
-    # Log first few bytes for debugging
-    print(f"Received {len(contents)} bytes, starting with: {contents[:20]}")
-    
+    if not contents or len(contents) > 10 * 1024 * 1024:
+        raise ValueError("Select an image up to 10 MB.")
     try:
-        image = Image.open(io.BytesIO(contents))
-    except Exception as e:
-        print(f"PIL Error: {str(e)}")
-        # Try to detect what format it might be
-        if contents.startswith(b'\xff\xd8'):
-            raise ValueError("JPEG data detected but PIL cannot decode it. The file may be corrupted.")
-        elif contents.startswith(b'\x89PNG'):
-            raise ValueError("PNG data detected but PIL cannot decode it. The file may be corrupted.")
-        elif contents.startswith(b'RIFF') and b'WEBP' in contents[:12]:
-            raise ValueError("WebP data detected but PIL cannot decode it. The file may be corrupted.")
-        else:
-            raise ValueError(f"Cannot identify image format. First bytes: {contents[:16].hex()}")
-    
-    # Convert to RGB if necessary
-    if image.mode != 'RGB':
-        image = image.convert('RGB')
-    
-    return image
+        with Image.open(io.BytesIO(contents), formats=["JPEG", "PNG", "WEBP"]) as image:
+            if image.width * image.height > 16000000:
+                raise ValueError("Image exceeds 16 megapixels.")
+            return ImageOps.exif_transpose(image).convert("RGB")
+    except (OSError, Image.DecompressionBombError) as exc:
+        raise ValueError("Invalid or unsupported image.") from exc
+
 
 def get_image_info(image: Image.Image) -> tuple:
     """

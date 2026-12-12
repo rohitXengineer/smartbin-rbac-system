@@ -29,3 +29,7 @@ __pycache__/
 *.pyc
 dist/
 .env
+
+backend/model/*.pt
+frontend/pages-demo/
+!frontend/pages-demo/

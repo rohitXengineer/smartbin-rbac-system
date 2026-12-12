@@ -2,7 +2,7 @@
 Detection Service - Business Logic for Waste Detection
 """
 
-import random
+from app.services.classifier import classify
 import asyncio
 import base64
 from PIL import Image
@@ -82,18 +82,13 @@ class DetectionService:
             Dictionary with waste_type, confidence, and image_size
         """
         # Validate the image
-        contents = await file.read()
+        contents = await file.read(10 * 1024 * 1024 + 1)
         image = validate_image(contents)
         
         # Get image info
         width, height = get_image_info(image)
         
-        # Simulate processing delay
-        await asyncio.sleep(0.5)
-        
-        # Generate mock prediction (replace with actual model in production)
-        predicted_type = random.choice(WASTE_TYPES)
-        confidence = round(random.uniform(0.75, 0.98), 2)
+        predicted_type, confidence = await asyncio.to_thread(classify, image)
         
         # Prepare result
         result = {
@@ -136,12 +131,7 @@ class DetectionService:
         # Get image info
         width, height = get_image_info(image)
         
-        # Simulate processing delay
-        await asyncio.sleep(0.5)
-        
-        # Generate mock prediction (replace with actual model in production)
-        predicted_type = random.choice(WASTE_TYPES)
-        confidence = round(random.uniform(0.75, 0.98), 2)
+        predicted_type, confidence = await asyncio.to_thread(classify, image)
         
         # Prepare result
         result = {
@@ -179,18 +169,13 @@ class DetectionService:
             Dictionary with detection result + waste info + suggestions
         """
         # Validate the image
-        contents = await file.read()
+        contents = await file.read(10 * 1024 * 1024 + 1)
         image = validate_image(contents)
         
         # Get image info
         width, height = get_image_info(image)
         
-        # Simulate processing delay
-        await asyncio.sleep(0.5)
-        
-        # Generate mock prediction (replace with actual model in production)
-        predicted_type = random.choice(WASTE_TYPES)
-        confidence = round(random.uniform(0.75, 0.98), 2)
+        predicted_type, confidence = await asyncio.to_thread(classify, image)
         
         # Get waste information
         waste_info = get_waste_info(predicted_type)
@@ -253,12 +238,7 @@ class DetectionService:
         # Get image info
         width, height = get_image_info(image)
         
-        # Simulate processing delay
-        await asyncio.sleep(0.5)
-        
-        # Generate mock prediction (replace with actual model in production)
-        predicted_type = random.choice(WASTE_TYPES)
-        confidence = round(random.uniform(0.75, 0.98), 2)
+        predicted_type, confidence = await asyncio.to_thread(classify, image)
         
         # Get waste information
         waste_info = get_waste_info(predicted_type)
@@ -286,8 +266,8 @@ class DetectionService:
             },
             # Explainable AI - Why this prediction
             "explanation": {
-                "title": f"Why AI predicted {predicted_type}?",
-                "subtitle": "This is called Explainable AI (XAI)",
+                "title": f"Category details for {predicted_type}?",
+                "subtitle": "General characteristics, not a model explanation",
                 "reasons": explanation
             },
             # Category suggestions
@@ -326,18 +306,13 @@ class DetectionService:
             Dictionary with waste_type, confidence, and image_size
         """
         # Validate the image
-        contents = await file.read()
+        contents = await file.read(10 * 1024 * 1024 + 1)
         image = validate_image(contents)
         
         # Get image info
         width, height = get_image_info(image)
         
-        # Simulate processing delay
-        await asyncio.sleep(0.5)
-        
-        # Generate mock prediction (replace with actual model in production)
-        predicted_type = random.choice(WASTE_TYPES)
-        confidence = round(random.uniform(0.75, 0.98), 2)
+        predicted_type, confidence = await asyncio.to_thread(classify, image)
         
         # Prepare result
         result = {

@@ -72,7 +72,7 @@ async def detect_waste(file: UploadFile = File(..., description="Image file to a
     
     # Read and validate file size (max 10MB)
     try:
-        contents = await file.read()
+        contents = await file.read(10 * 1024 * 1024 + 1)
         if len(contents) > 10 * 1024 * 1024:  # 10MB
             raise HTTPException(
                 status_code=413,
@@ -141,7 +141,7 @@ async def detect_waste_with_info(file: UploadFile = File(..., description="Image
     
     # Read and validate file size (max 10MB)
     try:
-        contents = await file.read()
+        contents = await file.read(10 * 1024 * 1024 + 1)
         if len(contents) > 10 * 1024 * 1024:  # 10MB
             raise HTTPException(
                 status_code=413,

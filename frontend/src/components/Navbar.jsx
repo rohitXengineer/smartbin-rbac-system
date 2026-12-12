@@ -204,7 +204,7 @@ const Navbar = () => {
                   style={{ backgroundColor: darkMode ? 'rgba(34, 197, 94, 0.15)' : 'rgba(34, 197, 94, 0.1)' }}
                 >
                   <span className={`w-2 h-2 rounded-full ${apiStatus ? 'bg-emerald-500' : 'bg-red-500'}`} />
-                  <span style={{ color: darkMode ? '#22c55e' : '#16a34a' }}>v1.2</span>
+                  <span style={{ color: darkMode ? '#22c55e' : '#16a34a' }}>v1.0</span>
                   <span style={{ color: darkMode ? '#6b7280' : '#9ca3af' }}>•</span>
                   <span style={{ color: darkMode ? '#9ca3af' : '#6b7280' }}>{responseTime}ms</span>
                 </button>
@@ -237,7 +237,7 @@ const Navbar = () => {
                         </div>
                         <div className="flex items-center justify-between">
                           <span className="text-sm" style={{ color: darkMode ? '#9ca3af' : '#6b7280' }}>Model</span>
-                          <span className="text-sm font-medium" style={{ color: darkMode ? '#fff' : '#111' }}>WasteNet v1.2</span>
+                          <span className="text-sm font-medium" style={{ color: darkMode ? '#fff' : '#111' }}>WasteNet v1.0</span>
                         </div>
                         <div className="flex items-center justify-between">
                           <span className="text-sm" style={{ color: darkMode ? '#9ca3af' : '#6b7280' }}>Latency</span>
@@ -245,7 +245,7 @@ const Navbar = () => {
                         </div>
                         <div className="flex items-center justify-between">
                           <span className="text-sm" style={{ color: darkMode ? '#9ca3af' : '#6b7280' }}>Mode</span>
-                          <span className="text-sm font-medium" style={{ color: '#22c55e' }}>Demo</span>
+                          <span className="text-sm font-medium" style={{ color: '#22c55e' }}>On device</span>
                         </div>
                         <div className="flex items-center justify-between">
                           <span className="text-sm" style={{ color: darkMode ? '#9ca3af' : '#6b7280' }}>Total Scans</span>

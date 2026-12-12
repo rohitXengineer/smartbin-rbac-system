@@ -7,11 +7,13 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "build:device": "node device.mjs && vite build pages-demo --base /smartbin-rbac-system/"
   },
   "dependencies": {
     "axios": "^1.13.6",
     "framer-motion": "^12.36.0",
+    "onnxruntime-web": "^1.22.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "react-icons": "^5.6.0",

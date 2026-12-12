@@ -11,14 +11,14 @@ const MAX_HISTORY = 10;
 
 const SystemStatus = () => {
   const { darkMode } = useTheme();
-  const [modelStatus, setModelStatus] = useState('demo');
+  const [modelStatus, setModelStatus] = useState('idle');
   const [responseTime, setResponseTime] = useState('—');
   const [avgResponseTime, setAvgResponseTime] = useState('—');
   const [uptime, setUptime] = useState('0m');
   const [apiAvailable, setApiAvailable] = useState(true);
   const [isExpanded, setIsExpanded] = useState(false);
-  const [modelVersion] = useState('demo');
-  const [modelName] = useState('Simulator');
+  const [modelVersion] = useState('idle');
+  const [modelName] = useState('MobileNetV3');
 
   const [requestCount, setRequestCount] = useState(0);
   const [lastUpdate, setLastUpdate] = useState(new Date());
@@ -104,7 +104,7 @@ const SystemStatus = () => {
     },
     {
       label: 'Mode',
-      value: 'Demo',
+      value: '6 classes',
       icon: <FiTarget />,
       status: 'warning'
     },
@@ -129,7 +129,7 @@ const SystemStatus = () => {
     },
     {
       label: 'ML Status',
-      value: modelStatus === 'active' ? 'Ready' : 'Demo',
+      value: modelStatus === 'active' ? 'Ready' : 'Idle',
       icon: <FiActivity />,
       status: modelStatus === 'active' ? 'good' : 'warning'
     },
