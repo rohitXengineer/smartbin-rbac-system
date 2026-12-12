@@ -9,6 +9,7 @@ axios.defaults.adapter=async config=>{
    const result=await predict(config.data.get("file"))
    data={...result,timestamp:new Date().toISOString(),id:scans.length+1}
    scans.unshift(data)
+   if(scans.length>100) scans.pop()
  } else if(config.url.includes("statistics")){
    const counts={}
    for(const row of scans) counts[row.waste_type]=(counts[row.waste_type]||0)+1

@@ -163,7 +163,7 @@ const Hero = () => {
               </motion.button>
             </Link>
             
-            <a href="#about">
+            <a href="#/" onClick={e=>{e.preventDefault();document.getElementById('about')?.scrollIntoView({behavior:'smooth'})}}>
               <motion.button 
                 whileHover={{ scale: 1.05, backgroundColor: 'rgba(34, 197, 94, 0.1)' }} 
                 whileTap={{ scale: 0.95 }}

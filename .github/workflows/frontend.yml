@@ -16,3 +16,10 @@ jobs:
           node-version: "22"
       - run: npm ci && npm run build
         working-directory: frontend
+      - run: npm run build:device
+        working-directory: frontend
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install numpy Pillow onnxruntime && python -m unittest test_classifier
+        working-directory: backend

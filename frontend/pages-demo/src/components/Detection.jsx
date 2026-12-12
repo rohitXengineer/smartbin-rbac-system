@@ -279,7 +279,7 @@ const Detection = () => {
         headers: { 'Content-Type': 'multipart/form-data' },
         onUploadProgress: (progressEvent) => {
           const progress = Math.round((progressEvent.loaded * 100) / progressEvent.total);
-          addToast(`Uploading: ${progress}%`, 'info');
+          addToast(`Preparing: ${progress}%`, 'info');
         }
       });
       
@@ -373,8 +373,8 @@ const Detection = () => {
       "Disposal Method": result.waste_info?.disposal || `Dispose in ${result.waste_type} bin`,
       "Recycling Tips": result.waste_info?.tips || [],
       "Environmental Impact": {
-        "Weight": `${lastImpact.toFixed(2)} kg`,
-        "CO2 Saved": `${(lastImpact * 2.5).toFixed(2)} kg`
+        "Estimated weight": `${lastImpact.toFixed(2)} kg`,
+        "Illustrative CO2 estimate": `${(lastImpact * 2.5).toFixed(2)} kg`
       }
     };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -389,7 +389,7 @@ const Detection = () => {
 
   const exportToCSV = () => {
     if (!result) return;
-    const headers = ['Detection ID', 'Timestamp', 'Waste Type', 'Confidence', 'Disposal Method', 'Weight (kg)', 'CO2 Saved (kg)'];
+    const headers = ['Detection ID', 'Timestamp', 'Waste Type', 'Confidence', 'Disposal Method', 'Estimated weight (kg)', 'Illustrative CO2 estimate (kg)'];
     const row = [
       `DET-${Date.now()}`,
       new Date().toISOString(),
@@ -789,7 +789,7 @@ const Detection = () => {
                           <span className="text-white text-xs">✓</span>
                         </div>
                         <span className="text-sm" style={{ color: darkMode ? '#9ca3af' : '#6b7280' }}>
-                          📤 Uploading image to server...
+                          📤 Preparing image on this device...
                         </span>
                       </div>
 
@@ -1110,14 +1110,14 @@ const Detection = () => {
                               <span className="text-3xl">🌱</span>
                               <div>
                                 <p className="text-xs font-medium text-emerald-400 uppercase">Environmental Impact</p>
-                                <p className="text-lg font-bold text-white">You helped recycle {lastImpact.toFixed(2)}kg {result.waste_type} waste!</p>
+                                <p className="text-lg font-bold text-white">Estimated item weight · {lastImpact.toFixed(2)} kg · {result.waste_type}</p>
                               </div>
                             </div>
                             <div className="pt-3 border-t border-emerald-500/30">
                               <div className="flex justify-between items-center">
                                 <span className="text-sm" style={{ color: darkMode ? '#9ca3af' : '#6b7280' }}>Total Impact</span>
                                 <span className="text-2xl font-bold text-emerald-400">
-                                  {totalImpact.toFixed(1)}kg recycled
+                                  {totalImpact.toFixed(1)}kg estimated across scans
                                 </span>
                               </div>
                             </div>
