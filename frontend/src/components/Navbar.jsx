@@ -155,7 +155,7 @@ const Navbar = () => {
                           if (link.isAnchor) {
                             // Navigate to home first, then scroll
                             if (location.pathname !== '/') {
-                              window.location.href = '/' + link.path;
+                              window.location.href = '#/' + link.path;
                             } else {
                               const element = document.getElementById(link.path.replace('#', ''));
                               if (element) {
@@ -410,7 +410,7 @@ const Navbar = () => {
                     if (link.isAnchor) {
                       // Navigate to home first, then scroll
                       if (location.pathname !== '/') {
-                        window.location.href = '/' + link.path;
+                        window.location.href = '#/' + link.path;
                       } else {
                         const element = document.getElementById(link.path.replace('#', ''));
                         if (element) {
