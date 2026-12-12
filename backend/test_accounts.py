@@ -19,6 +19,7 @@ def test_history_isolation():
         result=client.post("/api/auth/login",json=dict(email=body["email"],password=body["password"]))
         return {"Authorization":"Bearer "+result.json()["data"]["tokens"]["access_token"]}
     a,b=register(),register()
+    assert client.get("/api/auth/me",headers=a).json()["data"]["role"]=="user"
     record=client.post("/api/detect/with-info",headers=a,files=files).json()["data"]
     key="/api/history/"+record["id"]
     assert client.get(key,headers=a).is_success

@@ -31,30 +31,27 @@ export const AuthProvider = ({ children }) => {
   const [user, setUser]       = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Rehydrate from localStorage on mount
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem('user');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        // Ensure role is always present
-        parsed.role = resolveRole(parsed);
-        setUser(parsed);
-      }
-    } catch (e) {
-      console.error('[AuthContext] Failed to parse stored user:', e);
-      localStorage.removeItem('user');
-    } finally {
-      setLoading(false);
-    }
+    const token=localStorage.getItem("accessToken");
+    if(!token){setLoading(false);return}
+    const controller=new AbortController();
+    fetch("/api/auth/me",{headers:{Authorization:"Bearer "+token},signal:controller.signal})
+      .then(async response=>{
+        if(!response.ok)throw Error("Session expired");
+        const {data}=await response.json();
+        if(!controller.signal.aborted) setUser(data.user || data);
+      })
+      .catch(()=>{
+        if(!controller.signal.aborted) {
+          localStorage.removeItem("accessToken");
+          localStorage.removeItem("user");
+          setUser(null);
+        }
+      })
+      .finally(()=>{if(!controller.signal.aborted)setLoading(false)});
+    return ()=>controller.abort();
   }, []);
 
-  // ── login ──────────────────────────────────────────────────────────────────
-  /**
-   * Called after a successful API login/signup.
-   * @param {object} userData  — user object from the API response
-   * @param {string} token     — JWT access token
-   */
   const login = useCallback((userData, token) => {
     const userWithRole = {
       ...userData,

@@ -217,7 +217,7 @@ const History = () => {
                   Scan <span className="text-emerald-400">History</span>
                 </h1>
                 <p style={{ color: darkMode ? '#9ca3af' : '#6b7280' }}>
-                  Your filtered scans
+                                      {historyError || "Your filtered scans"}
                 </p>
               </div>
               
