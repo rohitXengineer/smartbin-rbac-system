@@ -171,7 +171,7 @@ const AIPipeline = () => {
           className="mt-8 text-center"
         >
           <p className="text-sm" style={{ color: darkMode ? '#6b7280' : '#9ca3af' }}>
-            ⚡ End-to-end latency: ~112ms | 📊 Model size: 12MB | 🎯 Accuracy: 95%+
+            Illustrative pipeline · Random predictions
           </p>
         </motion.div>
       </div>

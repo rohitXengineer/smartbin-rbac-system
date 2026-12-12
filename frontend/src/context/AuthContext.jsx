@@ -25,15 +25,7 @@ export const useAuth = () => {
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-/** Derive role from user object — falls back to email heuristic for legacy data */
-const resolveRole = (userData) => {
-  if (userData?.role) return userData.role;
-  // Legacy fallback: treat emails containing "admin" as admin
-  if (userData?.email?.toLowerCase().includes('admin')) return 'admin';
-  return 'user';
-};
-
-// ─── Provider ─────────────────────────────────────────────────────────────────
+const resolveRole = (data) => data?.role === 'admin' ? 'admin' : 'user';
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser]       = useState(null);
@@ -82,23 +74,6 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   }, []);
 
-  // ── loginAsAdmin (demo / dev) ──────────────────────────────────────────────
-  /** One-click admin login for demo purposes — no API call needed */
-  const loginAsAdmin = useCallback(() => {
-    const adminUser = {
-      _id:       'admin-001',
-      id:        'admin-001',
-      name:      'Admin User',
-      email:     'admin@smartbin.ai',
-      role:      'admin',
-      createdAt: new Date().toISOString(),
-    };
-    localStorage.setItem('user', JSON.stringify(adminUser));
-    localStorage.setItem('accessToken', 'mock-admin-token');
-    setUser(adminUser);
-  }, []);
-
-  // ── role helpers ───────────────────────────────────────────────────────────
   const isAdmin          = useCallback(() => user?.role === 'admin', [user]);
   const isAuthenticated  = useCallback(() => !!user, [user]);
   const hasRole          = useCallback((role) => user?.role === role, [user]);
@@ -119,7 +94,6 @@ export const AuthProvider = ({ children }) => {
     loading,
     login,
     logout,
-    loginAsAdmin,
     isAdmin,
     isAuthenticated,
     hasRole,

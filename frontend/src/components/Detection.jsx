@@ -139,8 +139,8 @@ const Detection = () => {
         return;
       }
       
-      const videoWidth = video.videoWidth || video.offsetWidth;
-      const videoHeight = video.videoHeight || video.offsetHeight;
+      let videoWidth = video.videoWidth || video.offsetWidth;
+      let videoHeight = video.videoHeight || video.offsetHeight;
       
       if (!videoWidth || !videoHeight) {
         // Use a default size if video dimensions are not available

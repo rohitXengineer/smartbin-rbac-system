@@ -190,7 +190,7 @@ const Hero = () => {
               <span className="text-emerald-400">⚡</span> &lt;1s response
             </span>
             <span className="flex items-center gap-1">
-              <span className="text-emerald-400">🎯</span> 95% accuracy
+              <span className="text-emerald-400">🎯</span> Simulated results
             </span>
           </motion.div>
 
@@ -205,7 +205,7 @@ const Hero = () => {
               { icon: '♻️', value: '80%', label: 'Recycling Rate' },
               { icon: '🌍', value: '50K+', label: 'Items Classified' },
               { icon: '⚡', value: '&lt;280ms', label: 'Avg Response' },
-              { icon: '🎯', value: '95%', label: 'Accuracy' }
+              { icon: '🎯', value: 'Demo', label: 'Mode' }
             ].map((stat, index) => (
               <div key={index} className="text-center">
                 <div className="text-2xl mb-1">{stat.icon}</div>

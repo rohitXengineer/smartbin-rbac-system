@@ -88,6 +88,20 @@ from datetime import datetime
 
 # Store startup time
 STARTUP_TIME = time.time()
+completed_requests = 0
+total_seconds = 0.0
+
+
+@app.middleware("http")
+async def measure_requests(request, call_next):
+    global completed_requests, total_seconds
+    started = time.perf_counter()
+    try:
+        return await call_next(request)
+    finally:
+        completed_requests += 1
+        total_seconds += time.perf_counter() - started
+
 
 @app.get("/api/status", tags=["System"])
 async def get_system_status():
@@ -101,15 +115,15 @@ async def get_system_status():
         "success": True,
         "status": "operational",
         "model": {
-            "name": "SmartBin AI Classifier",
-            "version": "1.2",
-            "status": "active",
-            "loaded": True
+            "name": "Random demo predictions",
+            "version": None,
+            "status": "demo",
+            "loaded": False
         },
         "performance": {
             "uptime": uptime_formatted,
-            "avgResponseTime": "280ms",
-            "totalRequests": 0
+            "avgResponseTime": f"{1000 * total_seconds / completed_requests:.1f}ms" if completed_requests else None,
+            "totalRequests": completed_requests
         },
         "timestamp": datetime.now().isoformat()
     }

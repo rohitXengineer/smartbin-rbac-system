@@ -244,8 +244,8 @@ const Navbar = () => {
                           <span className="text-sm font-medium" style={{ color: darkMode ? '#fff' : '#111' }}>{responseTime}ms</span>
                         </div>
                         <div className="flex items-center justify-between">
-                          <span className="text-sm" style={{ color: darkMode ? '#9ca3af' : '#6b7280' }}>Accuracy</span>
-                          <span className="text-sm font-medium" style={{ color: '#22c55e' }}>95%</span>
+                          <span className="text-sm" style={{ color: darkMode ? '#9ca3af' : '#6b7280' }}>Mode</span>
+                          <span className="text-sm font-medium" style={{ color: '#22c55e' }}>Demo</span>
                         </div>
                         <div className="flex items-center justify-between">
                           <span className="text-sm" style={{ color: darkMode ? '#9ca3af' : '#6b7280' }}>Total Scans</span>

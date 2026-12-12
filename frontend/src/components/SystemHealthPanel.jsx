@@ -10,12 +10,12 @@ const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8008';
 
 const SystemHealthPanel = () => {
   const { darkMode } = useTheme();
-  const [modelStatus, setModelStatus] = useState('active');
-  const [responseTime, setResponseTime] = useState(280);
-  const [avgResponseTime, setAvgResponseTime] = useState(280);
+  const [modelStatus, setModelStatus] = useState('demo');
+  const [responseTime, setResponseTime] = useState('—');
+  const [avgResponseTime, setAvgResponseTime] = useState('—');
   const [uptime, setUptime] = useState('0h 0m');
   const [apiAvailable, setApiAvailable] = useState(true);
-  const [modelVersion] = useState('v1.2');
+  const [modelVersion] = useState('demo');
   const [requestCount, setRequestCount] = useState(0);
   const [lastUpdate, setLastUpdate] = useState(new Date());
   const [isLoading, setIsLoading] = useState(true);
@@ -23,7 +23,7 @@ const SystemHealthPanel = () => {
   const responseTimeHistory = [];
 
   const calculateAvgResponseTime = useCallback(() => {
-    if (responseTimeHistory.length === 0) return 280;
+    if (responseTimeHistory.length === 0) return '—';
     const sum = responseTimeHistory.reduce((a, b) => a + b, 0);
     return Math.round(sum / responseTimeHistory.length);
   }, []);
@@ -53,7 +53,7 @@ const SystemHealthPanel = () => {
           setResponseTime(elapsed);
           setAvgResponseTime(calculateAvgResponseTime());
           setApiAvailable(true);
-          setRequestCount(prev => prev + 1);
+          setRequestCount(data.performance?.totalRequests ?? 0);
           setLastUpdate(new Date());
           
           if (data.model) {
@@ -64,9 +64,13 @@ const SystemHealthPanel = () => {
           }
         } else {
           setApiAvailable(false);
+          setResponseTime('—');
+          setAvgResponseTime('—');
         }
       } catch (error) {
         setApiAvailable(false);
+          setResponseTime('—');
+          setAvgResponseTime('—');
       } finally {
         setIsLoading(false);
       }
@@ -86,7 +90,7 @@ const SystemHealthPanel = () => {
   const getStatusText = () => {
     if (!apiAvailable) return 'Offline';
     if (modelStatus === 'active') return 'Active';
-    return 'Loading';
+    return 'Demo';
   };
 
   const metrics = [

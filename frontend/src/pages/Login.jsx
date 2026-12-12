@@ -10,12 +10,12 @@ const API_URL = 'http://localhost:8008';
 
 const Login = () => {
   const { darkMode } = useTheme();
-  const { login, loginAsAdmin } = useAuth();
+  const { login } = useAuth();
   const navigate = useNavigate();
   const [isLogin, setIsLogin] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  
+
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -35,22 +35,22 @@ const Login = () => {
     setError('');
 
     try {
-      const endpoint = isLogin 
-        ? `${API_URL}/api/auth/login` 
+      const endpoint = isLogin
+        ? `${API_URL}/api/auth/login`
         : `${API_URL}/api/auth/signup`;
 
-      const payload = isLogin 
+      const payload = isLogin
         ? { email: formData.email, password: formData.password }
-        : { 
-            email: formData.email, 
-            password: formData.password, 
+        : {
+            email: formData.email,
+            password: formData.password,
             name: formData.name,
             role: formData.role,
             admin_secret_key: formData.role === 'admin' ? formData.adminSecretKey : null
           };
 
       const response = await axios.post(endpoint, payload);
-      
+
       if (response.data.success) {
         const { access_token, refresh_token } = response.data.data.tokens;
         const user = response.data.data.user;
@@ -58,7 +58,7 @@ const Login = () => {
         localStorage.setItem('refreshToken', refresh_token);
         localStorage.setItem('user', JSON.stringify(user));
         login(user, access_token);
-        
+
         // Role-based redirect
         if (user.role === 'admin') {
           navigate('/admin');
@@ -67,8 +67,8 @@ const Login = () => {
         }
       }
     } catch (err) {
-      const errorMessage = err.response?.data?.detail?.message || 
-                          err.response?.data?.message || 
+      const errorMessage = err.response?.data?.detail?.message ||
+                          err.response?.data?.message ||
                           'An error occurred. Please try again.';
       setError(errorMessage);
     } finally {
@@ -76,21 +76,18 @@ const Login = () => {
     }
   };
 
-  const handleAdminLogin = () => {
-    loginAsAdmin();
-    navigate('/admin');
-  };
+
 
   return (
-    <div className="min-h-screen flex items-center justify-center section-padding pt-24" style={{ 
-      background: darkMode 
-        ? 'linear-gradient(135deg, #0a0f0d 0%, #111916 50%, #0d1412 100%)' 
+    <div className="min-h-screen flex items-center justify-center section-padding pt-24" style={{
+      background: darkMode
+        ? 'linear-gradient(135deg, #0a0f0d 0%, #111916 50%, #0d1412 100%)'
         : 'linear-gradient(135deg, #f8fafc 0%, #e2e8f0 50%, #cbd5e1 100%)'
     }}>
       {/* Background decoration */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <motion.div 
-          animate={{ 
+        <motion.div
+          animate={{
             scale: [1, 1.2, 1],
             rotate: [0, 180, 360]
           }}
@@ -98,8 +95,8 @@ const Login = () => {
           className="absolute -top-40 -right-40 w-96 h-96 rounded-full opacity-10"
           style={{ background: 'linear-gradient(135deg, #22c55e, #14b8a6)' }}
         />
-        <motion.div 
-          animate={{ 
+        <motion.div
+          animate={{
             scale: [1, 1.3, 1],
             rotate: [360, 180, 0]
           }}
@@ -109,14 +106,14 @@ const Login = () => {
         />
       </div>
 
-      <motion.div 
+      <motion.div
         initial={{ opacity: 0, y: 30, scale: 0.95 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.5 }}
         className="w-full max-w-md relative z-10"
       >
         {/* Logo */}
-        <motion.div 
+        <motion.div
           initial={{ y: -20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.2 }}
@@ -129,21 +126,21 @@ const Login = () => {
             {isLogin ? 'Welcome Back' : 'Join SmartBin AI'}
           </h1>
           <p className="mt-2 text-sm" style={{ color: darkMode ? '#9ca3af' : '#6b7280' }}>
-            {isLogin 
-              ? 'Sign in to access your smart waste management' 
+            {isLogin
+              ? 'Sign in to access your smart waste management'
               : 'Start your journey to smarter waste management'}
           </p>
         </motion.div>
 
         {/* Form Card */}
-        <motion.div 
+        <motion.div
           initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ delay: 0.3 }}
           className="rounded-3xl p-8"
-          style={{ 
-            background: darkMode 
-              ? 'rgba(17, 25, 22, 0.9)' 
+          style={{
+            background: darkMode
+              ? 'rgba(17, 25, 22, 0.9)'
               : 'rgba(255, 255, 255, 0.95)',
             backdropFilter: 'blur(20px)',
             border: `1px solid ${darkMode ? 'rgba(34, 197, 94, 0.2)' : 'rgba(0, 0, 0, 0.05)'}`,
@@ -169,7 +166,7 @@ const Login = () => {
                     onChange={handleChange}
                     required={!isLogin}
                     className="w-full pl-12 pr-4 py-3.5 rounded-xl border outline-none focus:ring-2 focus:ring-eco-green-500/50 transition-all"
-                    style={{ 
+                    style={{
                       background: darkMode ? '#1a2922' : '#f9fafb',
                       borderColor: darkMode ? '#243a31' : '#e5e7eb',
                       color: darkMode ? '#fff' : '#111'
@@ -193,8 +190,8 @@ const Login = () => {
                 <div className="grid grid-cols-2 gap-3">
                   <label
                     className={`flex items-center justify-center gap-2 p-3 rounded-xl border cursor-pointer transition-all ${
-                      formData.role === 'user' 
-                        ? 'border-emerald-500 bg-emerald-500/10' 
+                      formData.role === 'user'
+                        ? 'border-emerald-500 bg-emerald-500/10'
                         : 'border-gray-600 hover:border-emerald-500/50'
                     }`}
                     style={{ borderColor: formData.role === 'user' ? '#22c55e' : (darkMode ? '#243a31' : '#e5e7eb') }}
@@ -211,8 +208,8 @@ const Login = () => {
                   </label>
                   <label
                     className={`flex items-center justify-center gap-2 p-3 rounded-xl border cursor-pointer transition-all ${
-                      formData.role === 'admin' 
-                        ? 'border-purple-500 bg-purple-500/10' 
+                      formData.role === 'admin'
+                        ? 'border-purple-500 bg-purple-500/10'
                         : 'border-gray-600 hover:border-purple-500/50'
                     }`}
                     style={{ borderColor: formData.role === 'admin' ? '#a855f7' : (darkMode ? '#243a31' : '#e5e7eb') }}
@@ -250,7 +247,7 @@ const Login = () => {
                     onChange={handleChange}
                     required={formData.role === 'admin'}
                     className="w-full pl-12 pr-4 py-3.5 rounded-xl border outline-none focus:ring-2 focus:ring-purple-500/50 transition-all"
-                    style={{ 
+                    style={{
                       background: darkMode ? '#1a2922' : '#f9fafb',
                       borderColor: darkMode ? '#243a31' : '#e5e7eb',
                       color: darkMode ? '#fff' : '#111'
@@ -278,7 +275,7 @@ const Login = () => {
                   onChange={handleChange}
                   required
                   className="w-full pl-12 pr-4 py-3.5 rounded-xl border outline-none focus:ring-2 focus:ring-eco-green-500/50 transition-all"
-                  style={{ 
+                  style={{
                     background: darkMode ? '#1a2922' : '#f9fafb',
                     borderColor: darkMode ? '#243a31' : '#e5e7eb',
                     color: darkMode ? '#fff' : '#111'
@@ -303,7 +300,7 @@ const Login = () => {
                   required
                   minLength={isLogin ? 1 : 8}
                   className="w-full pl-12 pr-4 py-3.5 rounded-xl border outline-none focus:ring-2 focus:ring-eco-green-500/50 transition-all"
-                  style={{ 
+                  style={{
                     background: darkMode ? '#1a2922' : '#f9fafb',
                     borderColor: darkMode ? '#243a31' : '#e5e7eb',
                     color: darkMode ? '#fff' : '#111'
@@ -315,7 +312,7 @@ const Login = () => {
 
             {/* Error Message */}
             {error && (
-              <motion.div 
+              <motion.div
                 initial={{ opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
                 className="p-3 rounded-xl text-sm"
@@ -332,14 +329,14 @@ const Login = () => {
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
               className="w-full py-3.5 rounded-xl font-semibold flex items-center justify-center gap-2 disabled:opacity-50 shadow-lg"
-              style={{ 
+              style={{
                 background: 'linear-gradient(135deg, #22c55e, #14b8a6)',
                 color: '#fff',
                 boxShadow: '0 4px 15px rgba(34, 197, 94, 0.4)'
               }}
             >
               {loading ? (
-                <motion.div 
+                <motion.div
                   animate={{ rotate: 360 }}
                   transition={{ repeat: Infinity, duration: 1 }}
                   className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full"
@@ -365,34 +362,7 @@ const Login = () => {
             </div>
           </div>
 
-          {/* Demo Admin Login - Redesigned */}
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.02, boxShadow: '0 8px 25px rgba(139, 92, 246, 0.4)' }}
-            whileTap={{ scale: 0.98 }}
-            onClick={handleAdminLogin}
-            className="w-full py-4 rounded-xl font-semibold flex items-center justify-center gap-3 relative overflow-hidden"
-            style={{ 
-              background: 'linear-gradient(135deg, #8b5cf6, #6366f1)',
-              color: '#fff'
-            }}
-          >
-            {/* Shimmer effect */}
-            <motion.div 
-              animate={{ x: ['-100%', '100%'] }}
-              transition={{ repeat: Infinity, duration: 2, ease: 'linear' }}
-              className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent"
-            />
-            <div className="relative flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
-                <FiShield className="w-4 h-4" />
-              </div>
-              <div className="text-left">
-                <div className="text-sm font-bold">Admin Demo</div>
-                <div className="text-xs text-white/70">Access admin dashboard</div>
-              </div>
-            </div>
-          </motion.button>
+
 
           {/* Toggle Login/Signup */}
           <div className="mt-6 text-center">
@@ -410,14 +380,14 @@ const Login = () => {
         </motion.div>
 
         {/* Back to Home */}
-        <motion.div 
+        <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.5 }}
           className="mt-6 text-center"
         >
-          <Link 
-            to="/" 
+          <Link
+            to="/"
             className="inline-flex items-center gap-2 text-sm font-medium hover:underline"
             style={{ color: darkMode ? '#9ca3af' : '#6b7280' }}
           >

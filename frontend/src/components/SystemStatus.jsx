@@ -11,21 +11,21 @@ const MAX_HISTORY = 10;
 
 const SystemStatus = () => {
   const { darkMode } = useTheme();
-  const [modelStatus, setModelStatus] = useState('active');
-  const [responseTime, setResponseTime] = useState(112);
-  const [avgResponseTime, setAvgResponseTime] = useState(112);
+  const [modelStatus, setModelStatus] = useState('demo');
+  const [responseTime, setResponseTime] = useState('—');
+  const [avgResponseTime, setAvgResponseTime] = useState('—');
   const [uptime, setUptime] = useState('0m');
   const [apiAvailable, setApiAvailable] = useState(true);
   const [isExpanded, setIsExpanded] = useState(false);
-  const [modelVersion] = useState('v1.2');
-  const [modelName] = useState('WasteNet');
-  const [accuracy] = useState(95);
+  const [modelVersion] = useState('demo');
+  const [modelName] = useState('Simulator');
+
   const [requestCount, setRequestCount] = useState(0);
   const [lastUpdate, setLastUpdate] = useState(new Date());
 
   // Calculate average response time
   const calculateAvgResponseTime = useCallback(() => {
-    if (responseTimeHistory.length === 0) return 280;
+    if (responseTimeHistory.length === 0) return '—';
     const sum = responseTimeHistory.reduce((a, b) => a + b, 0);
     return Math.round(sum / responseTimeHistory.length);
   }, []);
@@ -37,28 +37,28 @@ const SystemStatus = () => {
         const startTime = Date.now();
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 3000);
-        
+
         const response = await fetch(`${API_BASE}/api/status`, {
           signal: controller.signal
         });
         clearTimeout(timeoutId);
-        
+
         if (response.ok) {
           const data = await response.json();
           const elapsed = Date.now() - startTime;
-          
+
           // Update response time history
           responseTimeHistory.push(elapsed);
           if (responseTimeHistory.length > MAX_HISTORY) {
             responseTimeHistory.shift();
           }
-          
+
           setResponseTime(elapsed);
           setAvgResponseTime(calculateAvgResponseTime());
           setApiAvailable(true);
-          setRequestCount(prev => prev + 1);
+          setRequestCount(data.performance?.totalRequests ?? 0);
           setLastUpdate(new Date());
-          
+
           if (data.model) {
             setModelStatus(data.model.status);
           }
@@ -67,10 +67,14 @@ const SystemStatus = () => {
           }
         } else {
           setApiAvailable(false);
+          setResponseTime('—');
+          setAvgResponseTime('—');
         }
       } catch (error) {
         // API not available, use fallback simulation
         setApiAvailable(false);
+          setResponseTime('—');
+          setAvgResponseTime('—');
       }
     };
 
@@ -79,70 +83,53 @@ const SystemStatus = () => {
     return () => clearInterval(interval);
   }, [calculateAvgResponseTime]);
 
-  // Simulate response time variation when API not available
-  useEffect(() => {
-    if (!apiAvailable) {
-      const interval = setInterval(() => {
-        const times = [265, 275, 280, 290, 278, 285, 272, 295];
-        const newTime = times[Math.floor(Math.random() * times.length)];
-        setResponseTime(newTime);
-        setAvgResponseTime(newTime);
-        responseTimeHistory.push(newTime);
-        if (responseTimeHistory.length > MAX_HISTORY) {
-          responseTimeHistory.shift();
-        }
-      }, 3000);
-      return () => clearInterval(interval);
-    }
-  }, [apiAvailable]);
-
   const getStatusColor = () => {
-    if (!apiAvailable) return 'bg-emerald-500';
+    if (!apiAvailable) return 'bg-red-500';
     if (modelStatus === 'active') return 'bg-emerald-500';
     return 'bg-red-500';
   };
 
   const healthMetrics = [
-    { 
-      label: 'API Status', 
-      value: apiAvailable ? 'Active' : 'Offline', 
+    {
+      label: 'API Status',
+      value: apiAvailable ? 'Active' : 'Offline',
       icon: <FiServer />,
       status: apiAvailable ? 'good' : 'error'
     },
-    { 
-      label: 'Model', 
-      value: `${modelName} ${modelVersion}`, 
+    {
+      label: 'Model',
+      value: `${modelName} ${modelVersion}`,
       icon: <FiCpu />,
       status: 'good'
     },
-    { 
-      label: 'Accuracy', 
-      value: `${accuracy}%`, 
+    {
+      label: 'Mode',
+      value: 'Demo',
       icon: <FiTarget />,
-      status: accuracy >= 90 ? 'good' : 'warning'
+      status: 'warning'
     },
-    { 
-      label: 'Latency', 
-      value: `${responseTime}ms`, 
+    {
+      label: 'Latency',
+      value: `${responseTime}ms`,
       subValue: `Avg: ${avgResponseTime}ms`,
       icon: <FiZap />,
       status: responseTime < 300 ? 'good' : responseTime < 500 ? 'warning' : 'error'
     },
-    { 
-      label: 'Uptime', 
-      value: uptime, 
+    {
+      label: 'Uptime',
+      value: uptime,
       icon: <FiClock />,
       status: 'good'
     },
-    { 
-      label: 'Requests', 
-      value: requestCount.toLocaleString(), 
+    {
+      label: 'Requests',
+      value: requestCount.toLocaleString(),
       icon: <FiTrendingUp />,
       status: 'good'
     },
-    { 
-      label: 'ML Status', 
-      value: modelStatus === 'active' ? 'Ready' : 'Loading', 
+    {
+      label: 'ML Status',
+      value: modelStatus === 'active' ? 'Ready' : 'Demo',
       icon: <FiActivity />,
       status: modelStatus === 'active' ? 'good' : 'warning'
     },
@@ -257,9 +244,9 @@ const SystemStatus = () => {
             </div>
 
             {/* Footer */}
-            <div className="px-4 py-2 border-t text-xs" style={{ 
+            <div className="px-4 py-2 border-t text-xs" style={{
               borderColor: darkMode ? '#243a31' : '#e5e7eb',
-              color: darkMode ? '#6b7280' : '#9ca3af' 
+              color: darkMode ? '#6b7280' : '#9ca3af'
             }}>
               Last updated: {new Date().toLocaleTimeString()}
             </div>

@@ -5,7 +5,7 @@ const Stats = () => {
   const { darkMode } = useTheme();
 
   const stats = [
-    { number: '95%', label: 'Accuracy', icon: '🎯' },
+    { number: 'Demo', label: 'Mode', icon: '🎯' },
     { number: '5+', label: 'Waste Types', icon: '♻️' },
     { number: '<1s', label: 'Detection Time', icon: '⚡' },
   ];

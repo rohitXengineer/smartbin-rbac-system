@@ -22,3 +22,10 @@ Thumbs.db
 
 # Logs
 *.log
+
+node_modules/
+.vite/
+__pycache__/
+*.pyc
+dist/
+.env
