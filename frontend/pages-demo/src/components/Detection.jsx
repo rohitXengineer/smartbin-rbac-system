@@ -43,6 +43,7 @@ const Detection = () => {
   }, [totalImpact]);
   
   const [image, setImage] = useState(null);
+  const selectedImage = image;
   const [imagePreview, setImagePreview] = useState(null);
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -191,40 +192,30 @@ const Detection = () => {
 
   // Sample images for quick testing - recruiters can try instantly
   const SAMPLE_IMAGES = [
-    {
-      id: 1,
-      name: 'Plastic Bottle',
-      wasteType: 'Plastic',
-      dataUrl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjMwMCIgeD0iMTAwIiB5PSI1MCIgcng9IjIwIiByeT0iMTAiIGZpbGw9IiM0NTUyNTkiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIyIi8+PHJlY3Qgd2lkdGg9IjE1MCIgaGVpZ2h0PSIyMDAiIHg9IjEzMCIgeT0iMTAwIiByeT0iMTAiIGZpbGw9IiM0NTUyNTkiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIyIi8+PGxpbmUgeDE9IjEwMCIgeTE9IjgwIiB4Mj0iMzAwIiB5Mj0iODAiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIyIi8+PGxpbmUgeDE9IjEwMCIgeTE9IjEyMCIgeDI9IjMwMCIgeTI9IjEyMCIgc3Ryb2tlPSIjMzMzIiBzdHJva2Utd2lkdGg9IjIiLz48L3N2Zz4='
-    },
-    {
-      id: 2,
-      name: 'Cardboard Box',
-      wasteType: 'Cardboard',
-      dataUrl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjE1MCIgeD0iMTAwIiB5PSIxNTAiIGZpbGw9IiNjOTk5OWIiIHN0cm9rZT0iIzY2NiIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBvbHlnb24gcG9pbnRzPSIxMDAsMTUwIDEwMCwxMDAgMzAwLDEwMCAzMCwxNTAiIGZpbGw9IiNjOTk5OWIiIHN0cm9rZT0iIzY2NiIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBvbHlnb24gcG9pbnRzPSIzMDAsMTUwIDMwMCwxMDAgMjAwLDEwMCAyNTAsMTUwIiBmaWxsPSIjY5OTk5YiIgc3Ryb2tlPSIjNjY2IiBzdHJva2Utd2lkdGg9IjIiLz48L3N2Zz4='
-    },
-    {
-      id: 3,
-      name: 'Glass Jar',
-      wasteType: 'Glass',
-      dataUrl: 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjQwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwIiBoZWlnaHQ9IjE1MCIgeD0iMTAwIiB5PSIxMDAiIGZpbGw9IiM5OWZmZmYiIHN0cm9rZT0iIzY2NiIgc3Ryb2tlLXdpZHRoPSIyIi8+PHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIyMDAiIHg9IjEwMCIgeT0iMTUwIiByeT0iMTAiIGZpbGw9IiM5OWZmZmYiIHN0cm9rZT0iIzY2NiIgc3Ryb2tlLXdpZHRoPSIyIi8+PGxpbmUgeDE9IjEwMCIgeTE9IjEwMCIgeDI9IjIwMCIgeTI9IjEwMCIgc3Ryb2tlPSIjNjY2IiBzdHJva2Utd2lkdGg9IjIiLz48bGluZSB4MT0iMTAwIiB5MT0iMjUwIiB4Mj0iMjAwIiB5Mj0iMjUwIiBzdHJva2U9IiM2NjYiIHN0cm9rZS13aWR0aD0iMiIvPjwvc3ZnPg=='
-    }
-  ];
+    {id:1,name:'Bottle illustration',shape:'M165 50 H235 V110 L270 155 V350 H130 V155 L165 110 Z',fill:'#99ccdf'},
+    {id:2,name:'Box illustration',shape:'M40 130 L200 55 L360 130 V300 L200 370 L40 300 Z M40 130 L200 210 L360 130 M200 210 V370',fill:'#b99060'},
+    {id:3,name:'Jar illustration',shape:'M120 70 H280 V110 L296 140 V335 H104 V140 L120 110 Z M120 110 H280',fill:'#b1d9c0'}
+  ].map(sample=>({...sample,dataUrl:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill="#f5f5f5"/><path d="'+sample.shape+'" fill="'+sample.fill+'" stroke="#60584e" stroke-width="4"/></svg>'
+  )}));
 
-  const handleSampleImage = async (sample) => {
+  const handleSampleImage = async sample => {
     try {
-      const response = await fetch(sample.dataUrl);
-      const blob = await response.blob();
-      const file = new File([blob], `${sample.wasteType.toLowerCase()}.svg`, { type: 'image/svg+xml' });
-      
+      const picture = new Image();
+      picture.src = sample.dataUrl;
+      await picture.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 400;
+      canvas.getContext("2d").drawImage(picture,0,0);
+      const blob = await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+      if(!blob) throw Error("Missing image");
+      const file = new File([blob],"example.png",{type:"image/png"});
       setImage(file);
       setImagePreview(sample.dataUrl);
       setResult(null);
-      addToast(`Loaded sample: ${sample.name}`, 'info');
-      
-      setTimeout(() => handlePredict(), 500);
-    } catch (err) {
-      addToast('Failed to load sample image', 'error');
+      await handlePredict(file);
+    } catch {
+      addToast('Failed to load sample image','error');
     }
   };
 
@@ -248,7 +239,8 @@ const Detection = () => {
     setIsDragging(false);
   };
 
-  const handlePredict = async () => {
+  const handlePredict = async (input) => {
+    const image = input instanceof Blob ? input : selectedImage;
     if (!image) return;
     
     setLoading(true);
@@ -263,6 +255,7 @@ const Detection = () => {
       setElapsedTime(Date.now() - startTime);
     }, 100);
 
+    try {
     // Compress image if needed
     let imageToSend = image;
     const originalSize = getImageSize(image);
@@ -277,7 +270,6 @@ const Detection = () => {
     const formData = new FormData();
     formData.append('file', imageToSend);
 
-    try {
       setProcessingStep('analyzing');
       
       // Simulate processing delay for effect
@@ -350,6 +342,7 @@ const Detection = () => {
       setError(errorMsg);
       addToast(errorMsg, 'error');
     } finally {
+      clearInterval(timer);
       setLoading(false);
       setProcessingStep('');
     }
@@ -559,7 +552,7 @@ const Detection = () => {
                   {/* Quick Sample Images Button */}
                   <div className="mt-4">
                     <p className="text-sm mb-3 text-center" style={{ color: darkMode ? '#9ca3af' : '#6b7280' }}>
-                      or try with a sample image
+                      or test an illustration (photos work best)
                     </p>
                     <div className="flex justify-center gap-3">
                       {SAMPLE_IMAGES.map((sample) => (
@@ -701,7 +694,7 @@ const Detection = () => {
                   </motion.button>
                   <div className="text-sm font-medium" style={{ color: darkMode ? '#6b7280' : '#9ca3af' }}>or</div>
                   <a
-                    href="/camera"
+                    href="#/camera"
                     className="px-8 py-4 rounded-2xl font-semibold flex items-center gap-3 text-decoration-none"
                     style={{ 
                       background: darkMode ? 'rgba(26, 41, 34, 0.8)' : 'rgba(240, 253, 244, 0.8)',
